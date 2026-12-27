@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+private/
+runs/
+dist/
+*.mp4
+*.mkv
+*.wav
+*.zip
+*.sff
+*.snd
+.DS_Store

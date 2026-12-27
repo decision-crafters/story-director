@@ -1,0 +1,9 @@
+["LastRound"] => 1
+["Draws"] => 0
+["WinSide"] => 0
+["Name"] => "red"
+["Life"] => 114
+["Win"] => true
+["Name"] => "blue"
+["Life"] => 0
+["Win"] => false

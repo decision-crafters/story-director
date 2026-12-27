@@ -1,0 +1,62 @@
+# Story Director
+
+Rehearse a fighting story with two players. The match decides who wins. A player or audience decision can still change what happens next.
+
+This prototype runs text duels, tests two locally trained policies against each other and reads completed Ikemen GO rounds. It works offline with Python 3.10+ and the standard library. It does not generate artwork, render video, call hosted models or send inputs to a live game.
+
+## Play the six-fighter example
+
+Run these from the repository root.
+
+```sh
+python3 -m story_director review
+python3 -m story_director duel
+```
+
+Pass the keyboard between players at each prompt. Each types a move with input hidden, then presses Enter. Both moves resolve together. You start with 12 life. Strike beats throw, throw beats block and block counters strike. Focus builds two meter. At three meter you can spend it on your fighter's special. The round ends on a knockout or after 18 turns.
+
+Red and Blue open the story. A tie requests a rematch. After a decisive duel, pick north or south. Any other ordered pair plays an exhibition without changing the story.
+
+| Fighter | Special | Effect |
+| --- | --- | --- |
+| Red | Rush | Five damage unless blocked |
+| Blue | Reversal | Punishes throws and specials |
+| Green | Break | Hits harder against a block |
+| Gold | Mend | Restores up to three life |
+| Teal | Drain | Removes meter on hit |
+| Silver | Echo | Punishes strikes and focus |
+
+## Change who controls each fighter
+
+```sh
+python3 -m story_director duel --pair gold teal --controllers human cpu
+python3 -m story_director duel --controllers predictor q --choice north
+python3 -m story_director league --seed 17 --save runs/trials.json
+python3 -m unittest discover -v
+```
+
+The two slots independently accept a human, a scripted CPU, a tabular Q-learning policy or an opponent predictor. Training runs locally on demand. The league tests 15 pairs in both player orders with both model assignments, for 60 bouts. Mirrored bouts share the same learned policies. Treat the results as a reproducible mechanics check. See [controller and result interfaces](docs/controllers.md) for the model adapter.
+
+## Make a private rehearsal
+
+Copy [six.json](examples/six.json) into a local project. Edit the roster, fighter count, opening pair and choices for each winner. Use two player slots even when there are more playable fighters. Each fighter needs a unique lowercase ID, name, kit and special name. A written prompt can accompany the file as context. The engine uses the structured fields.
+
+```sh
+mkdir -p private/my-story
+cp examples/six.json private/my-story/story.json
+python3 -m story_director --file private/my-story/story.json review
+python3 -m story_director --file private/my-story/story.json check
+```
+
+Keep review set to `draft` until the cast is approved. The check intentionally exits with code 2 for drafts. Setting `review` to `approved` permits asset planning. No command starts a render. Keep stories, assets and exports under ignored `private/` and match receipts under ignored `runs/`. Git ignores prevent accidental commits, but do not encrypt files.
+
+## Replay a finished fight
+
+Use a single-round Ikemen GO text log with the exact two opening IDs in order. The included [sample](examples/round.txt) is synthetic. A log must record one decisive round with consistent life, winner and side fields. The receipt identifies the source by filename and SHA-256.
+
+```sh
+python3 -m story_director log examples/round.txt --choice south
+python3 -m story_director.graph examples/episode.json examples/round.txt --choices '{"gesture":"bow"}'
+```
+
+The first command routes a rehearsal. The second runs a separate [episode graph](examples/episode.json) for longer stories. A fight node follows the actual winner ID, a choice node follows a named decision and an ending carries state forward. Supply one log per fight in story order. The graph returns a timeline of clip IDs and fight references. Missing results, mismatched opponents, unused decisions and cycles stop the replay.

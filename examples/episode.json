@@ -1,0 +1,10 @@
+{
+  "title": "Exhibition",
+  "start": "arena",
+  "nodes": {
+    "arena": {"clip": "bell", "fight": ["red", "blue"], "next": {"red": "cup", "blue": "crowd"}},
+    "cup": {"clip": "podium", "choice": "gesture", "next": {"bow": "crowd", "leave": "exit"}},
+    "crowd": {"clip": "cheers", "ending": "Ovation", "state": {"rematch": true}},
+    "exit": {"clip": "lights-out", "ending": "Silence", "state": {"rematch": false}}
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Six-fighter rehearsal",
+  "fighters": 6,
+  "players": 2,
+  "review": "draft",
+  "opening": [
+    "red",
+    "blue"
+  ],
+  "roster": [
+    {
+      "id": "red",
+      "name": "Red",
+      "kit": "rush",
+      "special": "Rush"
+    },
+    {
+      "id": "blue",
+      "name": "Blue",
+      "kit": "reversal",
+      "special": "Reversal"
+    },
+    {
+      "id": "green",
+      "name": "Green",
+      "kit": "break",
+      "special": "Break"
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "kit": "mend",
+      "special": "Mend"
+    },
+    {
+      "id": "teal",
+      "name": "Teal",
+      "kit": "drain",
+      "special": "Drain"
+    },
+    {
+      "id": "silver",
+      "name": "Silver",
+      "kit": "echo",
+      "special": "Echo"
+    }
+  ],
+  "outcomes": {
+    "p1": {
+      "north": {
+        "ending": "p1 north",
+        "state": {
+          "continue_to": "north"
+        }
+      },
+      "south": {
+        "ending": "p1 south",
+        "state": {
+          "continue_to": "south"
+        }
+      }
+    },
+    "p2": {
+      "north": {
+        "ending": "p2 north",
+        "state": {
+          "continue_to": "north"
+        }
+      },
+      "south": {
+        "ending": "p2 south",
+        "state": {
+          "continue_to": "south"
+        }
+      }
+    }
+  }
+}
