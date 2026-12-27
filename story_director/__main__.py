@@ -4,13 +4,22 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
-from . import arena, controllers, ikemen, story
+from . import arena, controllers, draft, ikemen, review, story
 
 
 def run(args):
+    if args.command == "draft":
+        return draft.generate(args)
     data = story.load(args.file)
     if args.command == "review":
-        return {k: data[k] for k in ("title", "review", "players", "fighters", "opening", "roster")}
+        if args.html:
+            page = review.sheet(data)
+            path = Path(args.html)
+            path.parent.mkdir(exist_ok=True, parents=True)
+            with path.open("x", encoding="utf-8") as out:
+                out.write(page)
+            return {"sheet": str(path), "review": data["review"]}
+        return data
     if args.command == "check":
         return story.production_check(data)
     if args.command == "league":
@@ -57,7 +66,18 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--file", default="examples/six.json")
     sub = p.add_subparsers(dest="command", required=True)
-    sub.add_parser("review")
+    write = sub.add_parser("draft", help="Write a new rehearsal or prepare a model brief")
+    write.add_argument("prompt")
+    write.add_argument("--title")
+    write.add_argument("--fighters", type=int)
+    write.add_argument("--players", type=int)
+    write.add_argument("--cast", help="Reuse the roster of a prior draft")
+    write.add_argument("--out", help="New JSON file, never overwritten")
+    source = write.add_mutually_exclusive_group()
+    source.add_argument("--brief", action="store_true", help="Print a prompt for a writing assistant")
+    source.add_argument("--ollama", metavar="MODEL", help="Ask an installed local Ollama model")
+    source.add_argument("--response", help="Compile an assistant's JSON response")
+    sub.add_parser("review").add_argument("--html", help="Write a standalone draft review")
     sub.add_parser("check")
     tour = sub.add_parser("league")
     tour.add_argument("--save")
@@ -72,7 +92,9 @@ def main():
     play.add_argument("--controllers", choices=["human", "cpu", "q", "predictor"],
                       nargs=2, default=["human", "human"])
     try:
-        print(json.dumps(run(p.parse_args()), indent=2, ensure_ascii=False))
+        args = p.parse_args()
+        result = run(args)
+        print(result if isinstance(result, str) else json.dumps(result, indent=2, ensure_ascii=False))
     except (OSError, ValueError, KeyError, TypeError, EOFError) as exc:
         print(f"Cannot proceed: {exc}", file=sys.stderr)
         return 2

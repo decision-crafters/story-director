@@ -2,7 +2,21 @@
 
 Rehearse a fighting story with two players. The match decides who wins. A player or audience decision can still change what happens next.
 
-This prototype runs text duels, tests two locally trained policies against each other and reads completed Ikemen GO rounds. It works offline with Python 3.10+ and the standard library. It does not generate artwork, render video, call hosted models or send inputs to a live game.
+This prototype runs text duels, tests two locally trained policies against each other and reads completed Ikemen GO rounds. It runs offline by default with Python 3.10+ and the standard library. It does not generate artwork, render video or send inputs to a live game.
+
+## Draft a story from a prompt
+
+Run from the repository root with Python 3.10 or newer. This example uses the offline template.
+
+```sh
+python3 -m story_director draft "Six fighters and two players. A courier races a rival to recover a missing letter." --title "Last Return" --out private/letter.json
+python3 -m story_director --file private/letter.json review --html private/review.html
+python3 -m story_director --file private/letter.json duel --controllers human cpu
+```
+
+Open the review file in a browser to read the opening, review the cast and explore four endings. Only the first two fighters advance the story in this rehearsal. Use `duel --pair fighter3 fighter4` for free play with a fresh cast.
+
+The offline templates are limited to two plot structures. For original writing from a detailed premise, use [a writing assistant or a local Ollama model](docs/drafts.md). Every output starts as a draft.
 
 ## Play the six-fighter example
 
@@ -37,7 +51,7 @@ python3 -m unittest discover -v
 
 The two slots independently accept a human, a scripted CPU, a tabular Q-learning policy or an opponent predictor. Training runs locally on demand. The league tests 15 pairs in both player orders with both model assignments, for 60 bouts. Mirrored bouts share the same learned policies. Treat the results as a reproducible mechanics check. See [controller and result interfaces](docs/controllers.md) for the model adapter.
 
-## Make a private rehearsal
+## Edit a rehearsal manually
 
 Copy [six.json](examples/six.json) into a local project. Edit the roster, fighter count, opening pair and choices for each winner. Use two player slots even when there are more playable fighters. Each fighter needs a unique lowercase ID, name, kit and special name. A written prompt can accompany the file as context. The engine uses the structured fields.
 

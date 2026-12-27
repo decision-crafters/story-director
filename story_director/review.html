@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$title • Story review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#222328;background:#f6f2e9;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1110px;margin:auto;padding:24px 4vw 52px}
+header,nav,footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center}
+header{padding-bottom:16px;border-bottom:2px solid}
+header,small,li span,nav a,footer span{font:600 12px/1.4 monospace;text-transform:uppercase;letter-spacing:.08em}
+a{color:inherit;text-underline-offset:4px}
+h1,h2,h3,p,ol{margin:0}
+h1,h2,h3,.lead,.beat,li{font:400 32px/1.12 Georgia,serif}
+h1{font-size:clamp(48px,8.7vw,104px);letter-spacing:-.058em;margin:36px 0 16px}
+.lead{font-size:clamp(22px,2.8vw,31px);line-height:1.32;max-width:775px}
+nav{justify-content:start;gap:24px;margin:28px 0 32px}
+nav a,li span,header b{color:#9e3020}
+h2{font-size:clamp(32px,4vw,46px);margin:44px 0 16px;letter-spacing:-.03em}
+ol,.grid,.outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ol{list-style:none;padding:0;gap:26px}
+li{font-size:19px;line-height:1.5;border-top:1px solid #aaa49a;padding:14px 0}
+li span{display:block;margin:2px 0 12px}
+article,section{padding:22px;background:#20232b;color:#fdf9f2}
+article{--accent:#96c5ff;border-top:4px solid var(--accent);display:flex;flex-direction:column;gap:12px}
+article:nth-child(6n+2){--accent:#ff9d82}
+article:nth-child(6n+3){--accent:#efbf80}
+article:nth-child(6n+4){--accent:#a1e2cb}
+article:nth-child(6n+5){--accent:#b5b6ff}
+article:nth-child(6n+6){--accent:#ecadda}
+article p{font-size:15px;color:#d9d7d3}
+.beat{color:#fffdf8;font-size:19px;line-height:1.4}
+.skill{margin-top:auto;padding:14px 0;border-block:1px solid #5d6067}
+strong,small{color:var(--accent,#ffbf98);display:block}
+strong{margin:4px 0}
+label{font-size:13px}
+select,textarea,button{display:block;font:inherit;background:#fdfaf4;border:1px solid #8b8b88;color:#222328;border-radius:4px;padding:10px}
+select,textarea{width:100%;margin-top:6px}
+select,summary,button{cursor:pointer}
+.outcomes{grid-template-columns:1fr 1fr;margin:20px 0}
+section h3{margin:8px 0 16px}
+details{padding:12px 0;border-top:1px solid #898a8e}
+details p{margin-top:10px}
+section summary{font-weight:bold}
+textarea{margin:14px 0}
+footer{margin-top:16px}
+button{color:white;background:#972e20;border:0;padding:12px 18px}
+button:hover{background:#73261c}
+:focus-visible{outline:3px solid #578dd1;outline-offset:3px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}ol{grid-template-columns:1fr;gap:0}}
+@media(max-width:620px){.grid,.outcomes{grid-template-columns:1fr}main{padding:18px}nav{gap:14px}}
+@media print{body,article,section{background:white;color:black}article *,section *{color:black!important}
+article,section{break-inside:avoid}button,nav{display:none}}
+</style>
+</head>
+<body><main>
+<header><b>Story Director &nbsp; / &nbsp; $status</b><span>$fighters fighters &nbsp; • &nbsp; $players players</span></header>
+<h1>$title</h1>
+<p class="lead">$hook</p>
+<nav><a href="#opening">Opening</a><a href="#cast">Roster</a><a href="#branches">Endings</a><a href="#feedback">Notes</a></nav>
+<details><summary>Read the source prompt</summary><p>$prompt</p></details>
+<h2 id="opening">Before the bell</h2>
+<ol>$scenes</ol>
+<h2 id="cast">The roster</h2>
+<div class="grid">$roster</div>
+<h2 id="branches">After the fight</h2>
+<p class="lead">$question</p>
+<p>Open a choice under either winner to preview the ending. A draw calls for a rematch.</p>
+<div class="outcomes">$routes</div>
+<h2 id="feedback">Review notes</h2>
+<p>Download your decisions before closing. This sheet does not send feedback or approve production.</p>
+<textarea rows="4" aria-label="Review notes" placeholder="Story changes, cast notes, preferred ending…"></textarea>
+<footer><span id="count" aria-live="polite"></span><button type="button">Download notes</button></footer>
+</main>
+<script>
+const cards = [...document.querySelectorAll('article')]
+const decision = card => card.querySelector('select')
+function count(){
+  const n = cards.filter(card => decision(card).selectedIndex > 0).length
+  document.querySelector('#count').textContent = n + ' of ' + cards.length + ' reviewed'
+}
+document.addEventListener('change', count)
+count()
+document.querySelector('button').onclick = () => {
+  const cast = cards.map(card => card.querySelector('h3').textContent + ' — ' + decision(card).value)
+  const notes = [document.title, '', ...cast, '', document.querySelector('textarea').value].join('\n')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([notes], {type:'text/plain'}))
+  link.download = 'story-feedback.txt'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+</script>
+</body></html>

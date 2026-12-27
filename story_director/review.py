@@ -1,0 +1,33 @@
+"""A portable review, readable without scripts or a web server."""
+from html import escape
+from pathlib import Path
+from string import Template
+
+
+def sheet(data):
+    if not all(k in data for k in ("hook", "scenes", "question")):
+        raise ValueError("Use a generated story with scenes for HTML review")
+    beats, cards, routes = [], [], []
+    for i, scene in enumerate(data["scenes"], 1):
+        beats.append(f'<li><span>0{i}</span>{escape(scene)}</li>')
+    for i, row in enumerate(data["roster"], 1):
+        name, role, style, move, look, beat, trade = (escape(row[k]) for k in
+            ("name", "role", "style", "special", "look", "beat", "trade"))
+        cards.append(f"""<article>
+          <small>{i:02} &nbsp; / &nbsp; {role}</small><h3>{name}</h3>
+          <p class="beat">{beat}</p><p>{look}</p>
+          <div class="skill"><small>{style}</small><strong>{move}</strong><p>{trade}</p></div>
+          <label>Cast decision for {name}
+          <select><option>Pending</option><option>Keep</option><option>Revise</option>
+          <option>Replace</option></select></label></article>""")
+    for i, fighter in enumerate(data["opening"], 1):
+        name = escape(next(f["name"] for f in data["roster"] if f["id"] == fighter))
+        options = "".join(f'<details><summary>{escape(choice.capitalize())}</summary>'
+                          f'<p>{escape(branch["ending"])}</p></details>'
+                          for choice, branch in data["outcomes"][f"p{i}"].items())
+        routes.append(f'<section><small>Player {i} wins</small><h3>{name}</h3>{options}</section>')
+    template = Path(__file__).with_name("review.html").read_text(encoding="utf-8")
+    return Template(template).substitute(title=escape(data["title"]), hook=escape(data["hook"]),
+        status=escape(data["review"]), fighters=len(cards), players=data["players"],
+        scenes="".join(beats), roster="".join(cards), routes="".join(routes),
+        question=escape(data["question"]), prompt=escape(data["prompt"]))
