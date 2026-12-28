@@ -2,7 +2,7 @@
 
 Arin Vale receives a medal. When the cameras turn toward him, a door opens onto the night Tavi Rook saved his life. The opening duel decides who wins. The person playing decides what Arin does with the medal.
 
-This is the reference project for Story Director and [Character Engine](https://github.com/decision-crafters/character-engine/pull/2). It has six fighters, two slots, a shared keyboard layout, CPU modes and four possible endings.
+This is the reference project for Story Director and [Character Engine](https://github.com/open-fighter-labs/character-engine/tree/main/examples/the-open-door). It has six fighters, two slots, a shared keyboard layout, CPU modes and four possible endings.
 
 ## Start with a clean checkout
 
