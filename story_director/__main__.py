@@ -4,13 +4,15 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
-from . import arena, browser, controllers, draft, episode, ikemen, review, story
+from . import arena, benchmark, browser, controllers, draft, episode, ikemen, review, story
 
 
 def run(args):
     if args.command == "draft":
         return draft.generate(args)
     data = story.load(args.file)
+    if args.command == "benchmark":
+        return benchmark.review(data, args.reports, args.save_cast)
     if args.command == "game":
         return browser.build(data, args.manifest, args.pack, args.out, args.media, args.fonts)
     if args.command == "episode":
@@ -83,6 +85,9 @@ def main():
     source.add_argument("--response", help="Compile an assistant's JSON response")
     sub.add_parser("review").add_argument("--html", help="Write a standalone draft review")
     sub.add_parser("check")
+    bench = sub.add_parser("benchmark", help="Review local Character Engine evidence separately from story duels")
+    bench.add_argument("reports", nargs="+", help="report.json with adjacent round directories")
+    bench.add_argument("--save-cast", help="New story copy with per-fighter combat profiles")
     tour = sub.add_parser("league")
     tour.add_argument("--save")
     tour.add_argument("--seed", type=int, default=17)

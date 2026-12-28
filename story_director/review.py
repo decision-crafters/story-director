@@ -13,10 +13,15 @@ def sheet(data):
     for i, row in enumerate(data["roster"], 1):
         name, role, style, move, look, beat, trade = (escape(row[k]) for k in
             ("name", "role", "style", "special", "look", "beat", "trade"))
+        profile = row.get("combatProfile")
+        settings = ""
+        if profile:
+            settings = (f'<p>Combo · {escape(profile["combo"])} ({int(profile["comboTarget"])} hits)'
+                        f' · Power-up · {escape(profile["powerUp"])}</p>')
         cards.append(f"""<article>
           <small>{i:02} &nbsp; / &nbsp; {role}</small><h3>{name}</h3>
           <p class="beat">{beat}</p><p>{look}</p>
-          <div class="skill"><small>{style}</small><strong>{move}</strong><p>{trade}</p></div>
+          <div class="skill"><small>{style}</small><strong>{move}</strong><p>{trade}</p>{settings}</div>
           <label>Cast decision for {name}
           <select><option>Pending</option><option>Keep</option><option>Revise</option>
           <option>Replace</option></select></label></article>""")
