@@ -26,6 +26,18 @@ Open the review file in a browser to read the opening, review the cast and explo
 
 The offline templates are limited to two plot structures. For original writing from a detailed premise, use [a writing assistant or a local Ollama model](docs/drafts.md). Every output starts as a draft.
 
+## Review a fighter benchmark
+
+Run the ten-round level-8 Kung Fu Man test in Character Engine. Verify the directory there first. Copy the complete evidence folder locally, including all ten result and state logs. Use one or more reports for the selected roster.
+
+```sh
+python3 -m story_director --file examples/the-open-door/story.json benchmark private/arin-kfm/report.json --save-cast private/reviewed-cast.json
+python3 -m story_director --file private/reviewed-cast.json review --html private/reviewed-cast.html
+python3 -m story_director draft "Six fighters return to a different city" --cast private/reviewed-cast.json --out private/next-story.json
+```
+
+The reader checks identity, side order, AI levels, log digests and results. Character Engine owns the telemetry calculations. Only the profile carries forward, including the fighter’s combo target, power-up preference and state mappings. Reuse requires matching IDs, names and signature moves. A changed kit needs fresh evidence. Existing stories and decisions stay intact. The command reports untested cast members and does not route the training results to endings.
+
 ## Play the six-fighter example
 
 Run these from the repository root.

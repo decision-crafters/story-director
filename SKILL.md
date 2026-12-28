@@ -1,11 +1,15 @@
 ---
 name: story-director
-description: Rehearse an original fighting story, review its roster, route verified Ikemen GO results, and package recorded episodes or playable browser games with a Character Engine roster. Use The Open Door as the first working example.
+description: Rehearse an original fighting story, review its roster, review fighter profiles and Kung Fu Man benchmarks, route verified Ikemen GO results, and package recorded episodes or playable browser games with a Character Engine roster. Use The Open Door as the first working example.
 ---
 
 # Story Director
 
 Work from the repository root. Use Python 3.10+ for the director, Node 24 for combat tests and a trusted Character Engine checkout for sprite conversion. Read the [reference build](examples/the-open-door/README.md) before packaging.
+
+## Keep fighter benchmarks separate from story outcomes
+
+Before releasing a playable fighter, use Character Engine’s level-8 Kung Fu Man benchmark and separate controlled throw test. Review ten rounds, five from each side. Run the [benchmark intake](README.md#review-a-fighter-benchmark) with the evidence directory intact. Keep the fighter's combo target, power-up level and move IDs with their own cast entry. Use --save-cast and reuse the saved file with draft --cast. Show untested characters explicitly. A benchmark win cannot decide a scene, grant approval or replace the browser tests. Pause at any requested roster or fighter review.
 
 ## Decide what to produce
 

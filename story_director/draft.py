@@ -170,6 +170,8 @@ def compile_story(req, reply):
             if any(fighter[k] != old[k] for k in ("name", "special")):
                 raise ValueError("Returning fighter or special changed")
             kit, key = old["kit"], old["id"]
+            if "combatProfile" in old:
+                fighter["combatProfile"] = old["combatProfile"]
         roster.append(dict(**fighter, id=key, kit=kit, trade=TRADES[kit]))
     for key in ("name", "special"):
         if len({f[key].casefold() for f in roster}) != len(roster):
