@@ -104,3 +104,7 @@ python3 -m story_director --file private/my-story/story.json episode private/my-
 ```
 
 Packaging copies existing media. Keep the output private until every included branch and match log is ready to share.
+
+## License
+
+The source code and documentation are available under the [MIT License](LICENSE). The license covers the tools you use to build an episode. Your stories, fighter kits, fonts, and recordings keep their own terms when you package them with Story Director.
