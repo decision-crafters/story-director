@@ -4,13 +4,17 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
-from . import arena, controllers, draft, ikemen, review, story
+from . import arena, browser, controllers, draft, episode, ikemen, review, story
 
 
 def run(args):
     if args.command == "draft":
         return draft.generate(args)
     data = story.load(args.file)
+    if args.command == "game":
+        return browser.build(data, args.manifest, args.pack, args.out, args.media, args.fonts)
+    if args.command == "episode":
+        return episode.build(data, args.manifest, args.out)
     if args.command == "review":
         if args.html:
             page = review.sheet(data)
@@ -82,6 +86,15 @@ def main():
     tour = sub.add_parser("league")
     tour.add_argument("--save")
     tour.add_argument("--seed", type=int, default=17)
+    game = sub.add_parser("game", help="Build a static browser fighter")
+    game.add_argument("manifest", help="Local game settings JSON")
+    game.add_argument("--pack", required=True, help="Character Engine browser-fighter/1 folder")
+    game.add_argument("--media", help="Complete Story Director episode directory")
+    game.add_argument("--fonts", help="Optional licensed Open Sans assets folder")
+    game.add_argument("--out", required=True, help="New game directory")
+    package = sub.add_parser("episode", help="Build an interactive episode from recorded rounds")
+    package.add_argument("manifest", help="Trusted local JSON with media and fighter IDs")
+    package.add_argument("--out", required=True, help="New directory for the offline player")
     replay = sub.add_parser("log")
     replay.add_argument("path")
     replay.add_argument("--choice")

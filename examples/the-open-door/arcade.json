@@ -1,0 +1,5 @@
+{
+  "format": "browser-game/1",
+  "stage": "The Rooftop",
+  "modes": ["local", "cpu", "watch"]
+}
