@@ -1,0 +1,34 @@
+{
+  "ids": {
+    "arin": "od_arin",
+    "tavi": "od_tavi"
+  },
+  "opening": "opening.mp4",
+  "captions": "english.vtt",
+  "poster": "poster.jpg",
+  "decision": "decision.jpg",
+  "takes": [
+    {
+      "log": "first.txt",
+      "video": "first.mp4"
+    },
+    {
+      "log": "third.txt",
+      "video": "third.mp4"
+    }
+  ],
+  "labels": {
+    "reveal": "Turn it over",
+    "hide": "Keep it hidden"
+  },
+  "endings": {
+    "arin": {
+      "reveal": "arin-reveal.mp4",
+      "hide": "arin-hide.mp4"
+    },
+    "tavi": {
+      "reveal": "tavi-reveal.mp4",
+      "hide": "tavi-hide.mp4"
+    }
+  }
+}

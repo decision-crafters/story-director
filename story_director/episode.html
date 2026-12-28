@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Director</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb7c' d='M6 3v26l23-13Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--gold:#ffcb7c;--dim:#abb0c6}
+body{margin:0;background:radial-gradient(ellipse at 60% 0,#21213c,transparent 70%),#090b13;color:#fff7e9;font:16px system-ui,sans-serif;min-height:100vh}
+main{width:min(94%,1120px,calc(178vh - 365px));min-width:min(94%,630px);margin:auto;padding:3vh 0}
+header,footer,.actions,ol{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:.2em 0}
+h1{font-size:clamp(26px,4vw,48px);letter-spacing:-.045em}
+small,li{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.15em;color:var(--gold)}
+ol{list-style:none;padding:0;color:var(--dim);gap:18px}
+li{color:inherit;letter-spacing:.08em;padding:.6em 0;border-bottom:2px solid transparent}
+li.active{color:var(--gold);border-color:currentColor}
+section{margin:16px 0;position:relative;background:black;box-shadow:0 24px 80px #0005;isolation:isolate}
+video,img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover}
+#veil{position:absolute;inset:0;background:linear-gradient(0deg,#050713e8,transparent 66%);padding:4%;display:flex;align-items:flex-end}
+button{font:inherit;font-size:14px;border:1px solid #fff5;border-radius:5px;padding:12px 19px;cursor:pointer;min-height:44px;color:#fff9ed;background:#141625cd}
+button.primary{background:var(--gold);border-color:var(--gold);color:#231609;font-weight:650}
+button:hover{filter:brightness(1.18);border-color:var(--gold)}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+h2{font-size:clamp(25px,3vw,40px);margin-bottom:.5em}
+footer{font-size:14px;color:var(--dim)}
+#status{margin:0}
+#actions{gap:8px}
+#actions button{font-size:13px;padding:9px 13px}
+@media(max-width:680px){
+main{padding:20px 0}header{gap:0}ol{width:100%;justify-content:space-between;margin:6px 0;gap:3px}
+li{font-size:10px}#veil{position:static;background:#131524;padding:18px}section{margin-top:6px}
+.actions{gap:7px}button{padding:10px 14px}#veil .actions button{flex:auto}
+}
+</style>
+<main>
+<header><div><small>Story Director</small><h1></h1></div>
+<ol><li>Opening</li><li>Duel</li><li>Choice</li><li>Ending</li></ol></header>
+<section>
+<video controls playsinline hidden></video>
+<img alt="">
+<div id="veil"><div><small id="label"></small><h2></h2><div class="actions" id="options"></div></div></div>
+</section>
+<footer><p id="status" role="status"></p><div id="actions" class="actions"></div></footer>
+</main>
+<script type="application/json" id="data"><!--episode--></script>
+<script>
+'use strict'
+const $ = selector => document.querySelector(selector)
+const data = JSON.parse($('#data').textContent)
+const video = $('video'), statusLine = $('#status'), options = $('#options'), actions = $('#actions')
+document.title = $('h1').textContent = data.title
+const captionURL = data.vtt && URL.createObjectURL(new Blob([data.vtt], {type:'text/vtt'}))
+const matchup = data.takes[0].match.players.map(id => data.fighters[id]).join('  vs  ')
+let index = 0, currentURL, request, captionsOn = false
+function button(container, label, action, primary=false) {
+  const el = document.createElement('button')
+  el.textContent = label
+  el.onclick = action
+  if (primary) el.className = 'primary'
+  container.append(el)
+}
+function stage(step) {
+  document.querySelectorAll('li').forEach((li, i) => li.classList.toggle('active', i === step))
+  actions.replaceChildren()
+  options.replaceChildren()
+  if (request) request.abort()
+  if (video.textTracks.length) captionsOn = video.textTracks[0].mode === 'showing'
+  video.onended = video.onerror = null
+  video.pause()
+  video.replaceChildren()
+  video.removeAttribute('src')
+  video.load()
+  if (currentURL) URL.revokeObjectURL(currentURL)
+  currentURL = null
+}
+function card(picture,label,heading) {
+  video.hidden = true
+  $('img').src = picture
+  $('img').hidden = $('#veil').hidden = false
+  $('#label').textContent = label
+  $('h2').textContent = heading
+}
+async function play(step, file, next) {
+  stage(step)
+  const {signal} = request = new AbortController()
+  const retry = () => {
+    if (signal.aborted) return
+    statusLine.textContent = 'Could not load this clip. Check the episode files.'
+    button(actions, 'Retry', () => play(step, file, next))
+  }
+  video.hidden = false
+  $('img').hidden = $('#veil').hidden = true
+  statusLine.textContent = 'Loading…'
+  if (step === 0) button(actions,'Skip opening', fight)
+  if (step === 3) button(actions,'Change choice', choose)
+  let src = file
+  if (location.protocol !== 'file:') {
+    // Buffer one clip for seeking on static hosts without byte-range support.
+    try {
+      const response = await fetch(file, {signal})
+      if (!response.ok) throw Error(response.status)
+      const blob = await response.blob()
+      if (signal.aborted) return
+      currentURL = src = URL.createObjectURL(blob)
+    } catch { return retry() }
+  }
+  video.onerror = retry
+  video.onended = next
+  video.src = src
+  if (step === 0 && captionURL) {
+    const track = document.createElement('track')
+    Object.assign(track, {kind:'captions',label:'English',srclang:'en',src:captionURL,default:captionsOn})
+    video.append(track)
+  }
+  statusLine.textContent = step === 1 ? matchup + ' · Recorded duel ' + (index+1) : data.title
+  try { await video.play() }
+  catch (e) {
+    if (!signal.aborted && e.name === 'NotAllowedError') statusLine.textContent = 'Press play to continue.'
+  }
+}
+function fight() { play(1, data.takes[index].fight, choose) }
+function choose() {
+  stage(2)
+  const take = data.takes[index]
+  card(data.decision, data.fighters[take.match.winner] + ' wins', data.question)
+  for (const [id, result] of Object.entries(take.outcomes)) {
+    button(options, result.label, () => ending(id))
+  }
+  statusLine.textContent = 'Choose an ending for this duel.'
+  button(actions, 'Replay duel', fight)
+  options.firstChild.focus({preventScroll:true})
+}
+function ending(id) {
+  const result = data.takes[index].outcomes[id]
+  play(3, result.clip, () => finish(id))
+}
+function save(id) {
+  const {match,receipt,log,fight,outcomes} = data.takes[index]
+  const {state,clip} = outcomes[id]
+  const files = [data.opening,log,fight,clip]
+  const record = {title:data.title, take:index+1, match, receipt, decision:id, state,
+                  sha256:Object.fromEntries(files.map(file => [file,data.sha256[file]]))}
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(record,null,2)], {type:'application/json'}))
+  link.download = 'story-result.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+function finish(id) {
+  stage(3)
+  const take = data.takes[index]
+  card(data.poster, 'End of episode', data.title)
+  statusLine.textContent = data.fighters[take.match.winner] + ' wins · ' + take.outcomes[id].label
+  button(options, 'Change choice', choose, true)
+  if (data.takes.length > 1) button(options, 'Watch rematch', () => {
+    index = (index+1) % data.takes.length
+    fight()
+  })
+  button(actions, 'Replay ending', () => ending(id))
+  button(actions, 'Save result', () => save(id))
+  button(actions, 'Restart', start)
+  options.firstChild.focus({preventScroll:true})
+}
+function start() {
+  index = 0
+  stage(0)
+  card(data.poster, 'Interactive episode', matchup)
+  statusLine.textContent = 'Watch the fight, then make a choice.'
+  button(options, '▶  Play episode', () => play(0,data.opening,fight), true)
+}
+start()
+</script>
+</html>

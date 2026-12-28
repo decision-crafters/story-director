@@ -1,0 +1,13 @@
+{
+  "format": "browser-game/1",
+  "stage": "The Rooftop",
+  "modes": ["local", "cpu", "watch", "story"],
+  "storyHumans": 1,
+  "chapter": "Chapter 01 / The medal",
+  "prompt": "The cameras are waiting.",
+  "labels": {"reveal": "Turn the medal over", "hide": "Keep it hidden"},
+  "keys": [
+    ["KeyW","KeyS","KeyA","KeyD","KeyF","KeyG","KeyH","KeyV","KeyB","KeyN"],
+    ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyU","KeyI","KeyO","KeyJ","KeyK","KeyL"]
+  ]
+}

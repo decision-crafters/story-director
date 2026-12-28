@@ -4,6 +4,14 @@ Rehearse a fighting story with two players. The match decides who wins. A player
 
 This prototype runs text duels, tests two locally trained policies against each other and reads completed Ikemen GO rounds. It runs offline by default with Python 3.10+ and the standard library. It does not generate artwork, render video or send inputs to a live game.
 
+## Build a playable example
+
+[The Open Door](examples/the-open-door/) is a six-fighter reference project. Review the cast or try a text duel with a clean checkout. Supply a local Character Engine kit to build a two-player browser arcade. Add a complete recorded episode to play through four possible story endings.
+
+- [Browser game plugin](plugins/browser-fighter/) covers controller assignments, combat data and local packaging.
+- [Recorded episodes](docs/episodes.md) use actual Ikemen GO results.
+- [Story Director skill](SKILL.md) describes the review and handoff workflow.
+
 ## Draft a story from a prompt
 
 Run from the repository root with Python 3.10 or newer. This example uses the offline template.
@@ -74,3 +82,13 @@ python3 -m story_director.graph examples/episode.json examples/round.txt --choic
 ```
 
 The first command routes a rehearsal. The second runs a separate [episode graph](examples/episode.json) for longer stories. A fight node follows the actual winner ID, a choice node follows a named decision and an ending carries state forward. Supply one log per fight in story order. The graph returns a timeline of clip IDs and fight references. Missing results, mismatched opponents, unused decisions and cycles stop the replay.
+
+## Package an interactive episode
+
+With an approved rehearsal, an opening film, at least one recorded duel and its Ikemen log, you can [build a browser player](docs/episodes.md). The viewer watches the duel and then decides what the winner's world looks like. Changing the choice preserves the fight result. A rematch plays another recording when available.
+
+```sh
+python3 -m story_director --file private/my-story/story.json episode private/my-story/media.json --out private/my-story/player
+```
+
+Packaging copies existing media. Keep the output private until every included branch and match log is ready to share.
