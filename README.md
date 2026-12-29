@@ -4,6 +4,20 @@ Rehearse a fighting story with two players. The match decides who wins. A player
 
 This prototype runs text duels, tests two locally trained policies against each other and reads completed Ikemen GO rounds. It runs offline by default with Python 3.10+ and the standard library. It does not generate artwork, render video or send inputs to a live game.
 
+## Start a new game
+
+**[Open the New Game prompt](prompts/new-game.md)** · [Plain text](https://raw.githubusercontent.com/open-fighter-labs/story-director/main/prompts/new-game.md)
+
+Bring one idea, a detailed brief, or just a desire to play something new. The prompt helps you choose a direction and plan the first playable test. You can start in a chat without installing anything.
+
+If your assistant can read GitHub, copy this line and add your idea.
+
+```text
+Help me design a new game using https://github.com/open-fighter-labs/story-director/blob/main/prompts/new-game.md
+```
+
+If it can’t open links, paste the [full prompt](prompts/new-game.md) into your chat or coding assistant. Try adding something like *“Six rival chefs fight over the last ingredient. I want two people to play on one keyboard.”*
+
 ## Build a playable example
 
 [The Open Door](examples/the-open-door/) is a six-fighter reference project. Review the cast or try a text duel with a clean checkout. Supply a local Character Engine kit to build a two-player browser arcade. Add a complete recorded episode to play through four possible story endings.

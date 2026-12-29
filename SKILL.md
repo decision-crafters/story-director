@@ -1,9 +1,11 @@
 ---
 name: story-director
-description: Rehearse an original fighting story, review its roster, review fighter profiles and Kung Fu Man benchmarks, route verified Ikemen GO results, and package recorded episodes or playable browser games with a Character Engine roster. Use The Open Door as the first working example.
+description: Help someone start a new game from an idea. Rehearse an original fighting story, review its roster, review fighter profiles and Kung Fu Man benchmarks, route verified Ikemen GO results, and package recorded episodes or playable browser games with a Character Engine roster. Use The Open Door as the first working example.
 ---
 
 # Story Director
+
+For a new game idea, start with [New Game](prompts/new-game.md). The conversation can run in any chat. Carry the reviewed brief into the applicable workflows below.
 
 Work from the repository root. Use Python 3.10+ for the director, Node 24 for combat tests and a trusted Character Engine checkout for sprite conversion. Read the [reference build](examples/the-open-door/README.md) before packaging.
 
