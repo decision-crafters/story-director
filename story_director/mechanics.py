@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+from . import gimmicks
 
 # Patterns are evidence for a suggestion, never executable rules.
 OPTIONS = {
@@ -83,13 +84,13 @@ def mixed_plan(data, styles, fighter):
 
 
 def selection(value):
-    if value in ('off', 'auto', 'mixed'):
+    if value in ('off', 'auto', 'mixed', 'gimmicks'):
         return value
     result = []
     for token in value.lower().split(','):
         name = token.strip()
         if name not in OPTIONS and name != 'crossover':
-            raise ValueError(f"Unknown mechanic {name!r}. Choose off, auto, mixed, crossover or {', '.join(OPTIONS)}")
+            raise ValueError(f"Unknown mechanic {name!r}. Choose off, auto, mixed, gimmicks, crossover or {', '.join(OPTIONS)}")
         for item in CROSSOVER if name == 'crossover' else [name]:
             if item not in result:
                 result.append(item)
@@ -104,7 +105,11 @@ def recommend(text):
     return list(dict.fromkeys(matches))
 
 
-def plan(data, value, fighter=None, styles=None):
+def plan(data, value, fighter=None, styles=None, count=None):
+    if value == 'gimmicks' and not styles:
+        return gimmicks.plan(data, fighter, count)
+    if count is not None:
+        raise ValueError('--gimmick-count requires --mechanics gimmicks')
     if value == 'mixed':
         return mixed_plan(data, styles, fighter)
     if styles:
@@ -147,6 +152,9 @@ def export(data, args):
     styles = getattr(args, 'fighter_style', None)
     if styles and args.mechanics != 'mixed':
         raise ValueError('--fighter-style requires --mechanics mixed')
+    count = getattr(args, 'gimmick_count', None)
+    if count is not None and args.mechanics != 'gimmicks':
+        raise ValueError('--gimmick-count requires --mechanics gimmicks')
     if args.mechanics is None and "mechanics" in data:
         result = data["mechanics"]
         if args.fighter:
@@ -154,11 +162,16 @@ def export(data, args):
                 raise ValueError(f"No saved rules for {args.fighter}")
             result = dict(result, fighters={args.fighter: result["fighters"][args.fighter]})
     else:
-        result = plan(data, args.mechanics or "auto", args.fighter, styles)
+        result = plan(data, args.mechanics or "auto", args.fighter, styles, count)
+    if getattr(args, 'frame_brief', False):
+        result = gimmicks.frame_brief(result)
     if args.out:
         path = Path(args.out)
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('x', encoding='utf-8') as f:
-            json.dump(result, f, indent=2, ensure_ascii=False)
+            if isinstance(result, str):
+                f.write(result)
+            else:
+                json.dump(result, f, indent=2, ensure_ascii=False)
             f.write('\n')
     return result

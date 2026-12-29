@@ -55,3 +55,20 @@ Compare the [sample plan](../examples/the-open-door/vesper-mechanics.json). Omit
 ## Hand off a reviewed plan
 
 Character Engine accepts the story or its exported `combat-mechanics/1` JSON via `npm run mechanics:pack`. Arin’s energy charge and Vesper’s transformation and air combo have IKEMEN GO implementations. Team mechanics are proposals even in the crossover preset. A solo test cannot validate a partner assist. Design-only fighter rules need to be removed from the production plan or implemented first. Test the same inputs on the baseline, a clean hit, a guard and a miss. Record the story consequence only if the game actually reports the event.
+
+## Gimmicks and additional animation frames
+
+Use “gimmicks” in a draft prompt or choose `--mechanics gimmicks`. The default is at least three distinct moves. Story Director looks for doorways, bells, time, reflections, bindings and fire in the selected fighter’s bio and the premise. It includes every matched family, then fills gaps with proposals for review. Unmatched suggestions are labeled `proposal`. This is a small offline catalogue. A writing or art assistant can propose original alternatives. Review the moves and update the adapter before promising them in play.
+
+The first fighter with “boss” in the role is the default target. Otherwise the last roster slot is used. For an existing story, choose an ID explicitly. The CLI supports an explicit `--gimmick-count` from 1 through 6. A draft with `--mechanics off` disables detection.
+
+```sh
+python3 -m story_director --file examples/the-last-warden/story.json mechanics --mechanics gimmicks --fighter warden --out private/warden.json
+python3 -m story_director --file examples/the-last-warden/story.json mechanics --mechanics gimmicks --fighter warden --frame-brief --out private/warden-frames.txt
+```
+
+The [reference story](../examples/the-last-warden/story.json) and [reviewed layout](../examples/the-last-warden/mechanics.json) pair Arin with a supernatural shadow of Vesper. The door he failed to hold becomes a teleport. The bell he caught becomes a low wave. Stolen seconds become a close-range time stop. The Warden adapter needs all three. Other combinations are design proposals.
+
+For a new concept, try `python3 -m story_director draft "Two fighters. A boss with mirror and flame gimmicks." --brief` in any writing harness. The story brief instructs the model to seed visible actions in the existing JSON structure. After drafting, run `python3 -m story_director --file STORY mechanics --frame-brief` to hand an artist or rendering agent the actual per-move file list. The text tool generates instructions, while Character Engine renders the supported reference kit.
+
+Each move adds four illustrated poses and four transparent effects for each of anticipation, active motion and recovery. Three moves therefore require **36 fighter PNGs plus 36 effect PNGs**. These are extra assets beyond the standard movement, hit reactions and attacks. Verify anchors, facing, onset of damage, counterplay and return to guard.

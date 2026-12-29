@@ -77,10 +77,12 @@ def main():
     write = sub.add_parser("draft", help="Write a new rehearsal or prepare a model brief")
     build = sub.add_parser("mechanics", help="Export a combat-mechanics/1 plan from a story")
     build.add_argument("--out", help="New mechanics.json")
-    build.add_argument("--mechanics", help="off, auto, mixed, crossover or comma-separated rules. Defaults to saved plan or auto.")
+    build.add_argument("--mechanics", help="off, auto, mixed, gimmicks, crossover or comma-separated rules. Defaults to saved plan or auto.")
     build.add_argument("--fighter", help="Restrict the proposal to one roster ID")
-    write.add_argument("--mechanics", default="off", help="off, auto, mixed, crossover or comma-separated rules")
+    write.add_argument("--mechanics", help="off, auto, mixed, gimmicks, crossover or comma-separated rules")
+    build.add_argument("--frame-brief", action="store_true", help="Print a per-move PNG generation prompt")
     for command in (write, build):
+        command.add_argument("--gimmick-count", type=int, help="Override the default of at least three story-based moves")
         command.add_argument("--fighter-style", action="append", metavar="ID=STYLE",
                              help="With mixed, select fighters and styles. Repeat for each fighter: powerhouse, crossover, patina.")
     write.add_argument("prompt")

@@ -1,0 +1,80 @@
+{
+  "title": "The Last Warden",
+  "prompt": "Two fighters. A bronze shadow guards a door. The boss has supernatural gimmicks.",
+  "hook": "Arin hears three knocks from the wrong side of the door.",
+  "question": "Who keeps the key?",
+  "scenes": [
+    "Arin lifts the medal. A second hand closes around it behind the exit sign.",
+    "Three knocks. The clock above the ring runs backward.",
+    "Vesper stands in the crowd. His shadow steps into the ring alone."
+  ],
+  "roster": [
+    {
+      "name": "Arin Vale",
+      "role": "The champion",
+      "style": "Pressure boxing",
+      "special": "Exit Rush",
+      "look": "Cobalt half-coat, white wraps, a medal held tight against the sternum.",
+      "beat": "Arin punches straight through a swinging door, then ducks beneath a beam that fell in a different world.",
+      "id": "arin",
+      "kit": "rush",
+      "trade": "Deals five damage unless blocked."
+    },
+    {
+      "id": "warden",
+      "name": "The Last Warden",
+      "role": "Boss. Vesper’s bronze shadow",
+      "kit": "break",
+      "style": "Ritual palm strikes",
+      "special": "Borrowed Time",
+      "look": "A violet shadow with a broken gold dial where its halo should be.",
+      "beat": "The door slammed before he could save the last evacuee. He trapped the bell in his fist and stole three seconds from the arena clock.",
+      "trade": "A missed palm leaves him open to a counter."
+    }
+  ],
+  "review": "draft",
+  "players": 2,
+  "fighters": 2,
+  "opening": [
+    "arin",
+    "warden"
+  ],
+  "outcomes": {
+    "p1": {
+      "turn": {
+        "ending": "Arin turns the key. A small hand slides into his.",
+        "state": {
+          "decision": "turn",
+          "scene": "Arin turns the key. A small hand slides into his.",
+          "winner": "p1"
+        }
+      },
+      "break": {
+        "ending": "Arin breaks the key. The dial starts ticking again.",
+        "state": {
+          "decision": "break",
+          "scene": "Arin breaks the key. The dial starts ticking again.",
+          "winner": "p1"
+        }
+      }
+    },
+    "p2": {
+      "turn": {
+        "ending": "The Warden turns the key and steps into the empty stand.",
+        "state": {
+          "decision": "turn",
+          "scene": "The Warden turns the key and steps into the empty stand.",
+          "winner": "p2"
+        }
+      },
+      "break": {
+        "ending": "The Warden snaps the key. His shadow stays behind when he leaves.",
+        "state": {
+          "decision": "break",
+          "scene": "The Warden snaps the key. His shadow stays behind when he leaves.",
+          "winner": "p2"
+        }
+      }
+    }
+  }
+}

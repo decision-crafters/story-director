@@ -20,6 +20,8 @@ Once we have a direction, give me a short, copyable game brief in plain text. In
 
 For a fighting game with special mechanics, show one story beat as a playable choice. Explain what activates it, what the opponent sees, its cost, how to counter it and when it ends. Separate individual moves from team assists and switches. Keep the default game simple. Story Director can propose options with `--mechanics auto` or a specific list. If I want different styles in the same game, use `--mechanics mixed`. Show how two fighters make different decisions with the same controls. Mark each proposal as playable or design only for my target engine.
 
+When I request gimmicks, use my backstory to design at least three distinct powers unless I specify a count. Give each a tell, a cost, a counter and a recovery. Schedule additional fighter and effect frames automatically for all three phases of each move. Include a per-move frame brief with the handoff.
+
 Label assumptions and open questions. End with a next step I can give another person or assistant. Let me review the brief before starting production.
 
 ## When we’re ready to build

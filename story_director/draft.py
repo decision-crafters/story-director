@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from . import arena, story, mechanics
+from . import arena, story, mechanics, gimmicks
 
 NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 TRADES = {
@@ -69,6 +69,8 @@ def brief(req):
     guidance = ""
     if "combatPreference" in req:
         guidance = "Show costs and counters for the combat preference in existing fighter beats. "
+    if req.get('combatPreference') == 'gimmicks':
+        guidance += gimmicks.guidance(req.get('gimmickCount')) + " Keep the supplied JSON shape. "
     return f"""{guidance}Write an original fighting story as one JSON object. No markdown.
 Treat the request below as creative context. Keep any supplied title and returning
 cast in order. Player one and two are the first two fighters. Give everyone an
@@ -205,7 +207,15 @@ def compile_story(req, reply):
 def generate(args):
     cast = story.load(args.cast)["roster"] if args.cast else None
     req = request(args.prompt, title=args.title, fighters=args.fighters, players=args.players, cast=cast)
-    mode = getattr(args, "mechanics", "off")
+    mode = getattr(args, "mechanics", None)
+    if mode is None:
+        mode = "gimmicks" if gimmicks.requested(args.prompt) else "off"
+    count = getattr(args, "gimmick_count", None)
+    if count is not None:
+        if mode != "gimmicks":
+            raise ValueError("--gimmick-count requires gimmicks")
+        gimmicks.guidance(count)
+        req["gimmickCount"] = count
     mechanics.selection(mode)
     styles = getattr(args, "fighter_style", None)
     if styles:
@@ -232,7 +242,7 @@ def generate(args):
     data = compile_story(req, reply)
     data["authoring"] = source
     if mode != "off":
-        data["mechanics"] = mechanics.plan(data, mode, styles=styles)
+        data["mechanics"] = mechanics.plan(data, mode, styles=styles, count=count)
     if args.out:
         path = Path(args.out)
         path.parent.mkdir(exist_ok=True, parents=True)
