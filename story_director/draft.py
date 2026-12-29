@@ -207,6 +207,11 @@ def generate(args):
     req = request(args.prompt, title=args.title, fighters=args.fighters, players=args.players, cast=cast)
     mode = getattr(args, "mechanics", "off")
     mechanics.selection(mode)
+    styles = getattr(args, "fighter_style", None)
+    if styles:
+        if mode != "mixed":
+            raise ValueError("--fighter-style requires --mechanics mixed")
+        req["fighterStyles"] = mechanics.assignments(styles)
     if mode != "off":
         req["combatPreference"] = mode
     if args.brief:
@@ -227,7 +232,7 @@ def generate(args):
     data = compile_story(req, reply)
     data["authoring"] = source
     if mode != "off":
-        data["mechanics"] = mechanics.plan(data, mode)
+        data["mechanics"] = mechanics.plan(data, mode, styles=styles)
     if args.out:
         path = Path(args.out)
         path.parent.mkdir(exist_ok=True, parents=True)

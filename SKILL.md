@@ -1,6 +1,6 @@
 ---
 name: story-director
-description: Help someone start a new game from an idea. Rehearse an original fighting story, review its roster, review fighter profiles and Kung Fu Man benchmarks, route verified Ikemen GO results, and package recorded episodes or playable browser games with a Character Engine roster. Use The Open Door as the first working example.
+description: Help someone start a new game from an idea. Rehearse an original fighting story, plan mixed fighting styles, review its roster, review fighter profiles and Kung Fu Man benchmarks, route verified Ikemen GO results, and package recorded episodes or playable browser games with a Character Engine roster. Use The Open Door as the first working example.
 ---
 
 # Story Director
@@ -11,7 +11,9 @@ Work from the repository root. Use Python 3.10+ for the director, Node 24 for co
 
 ## Optional fighter mechanics
 
-Leave mechanics off unless requested. Follow [the mechanics guide](docs/mechanics.md) for `--mechanics auto`, explicit rules or a single-fighter export. Show the story cue, input, cost, visible change, counterplay and reset in the roster review. Confirm the target adapter before promising gameplay. Only Vesper currently supports transformation and air-combo in IKEMEN GO. Treat team play as design work. Keep roster size, team size and controller count separate.
+Leave mechanics off unless requested. Use [the mechanics guide](docs/mechanics.md) for auto suggestions, explicit rules and mixed styles. Keep each fighter’s art, narrative fighting style and combat profile intact.
+
+For different styles in one fight, use `--mechanics mixed` and repeat `--fighter-style ID=STYLE` to select just the requested fighters. Review each fighter’s input, cost, visible change, counterplay and reset. Export the approved plan with its stable IDs. Check the target adapter before promising gameplay. Arin supports powerhouse and Vesper supports crossover or patina. Other pairings can be proposed for review. Hand the plan to Character Engine with `--roster`. Keep team mechanics, team size and controller count separate. Pause at the requested matchup before extending the cast.
 
 ## Keep fighter benchmarks separate from story outcomes
 

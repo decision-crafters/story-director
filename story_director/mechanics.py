@@ -7,6 +7,8 @@ import re
 OPTIONS = {
     "transformation": (r"transform\w*|second form|hidden form|shapeshift\w*|cracked bronze|sheds? (?:its |his |her )?armou?r",
                        "At low health, trade defense for faster movement for the rest of the round."),
+    "energy-charge": (r"energy charg(?:e|ing)|charge(?:s)? (?:his |her |their )?energy",
+                      "Hold C to charge in place. Release to stop. At full meter enter a temporary powered form. A hit interrupts charging."),
     "air-combo": (r"(?:air|airborne|aerial) (?:combo|chain|combat)s?|launcher|juggle\w*",
                   "Confirm a heavy hit and press light to launch and pursue. A block stops the chain."),
     "stance-switch": (r"stances|stance[- ]switch|switch(?:es)? stance|two styles", "Swap reach for speed with a stance change."),
@@ -25,17 +27,69 @@ OPTIONS = {
 }
 TEAM = ("team-assist", "active-switch", "counter-switch", "team-finisher", "fusion")
 CROSSOVER = ('air-combo', *TEAM[:4])
-ADAPTERS = {'vesper': ('transformation', 'air-combo')}
+ADAPTERS = {'arin': ('energy-charge',), 'vesper': ('transformation', 'air-combo')}
+# Solo presets never add team requirements to the game.
+STYLES = {
+    'powerhouse': ('energy-charge',),
+    'crossover': ('air-combo',),
+    'patina': ('transformation', 'air-combo'),
+}
+DEFAULTS = {'arin': 'powerhouse', 'vesper': 'crossover'}
+
+
+def assignments(values):
+    result = {}
+    for assignment in values or ():
+        key, _, style = assignment.partition('=')
+        if not key or style not in STYLES or key in result:
+            raise ValueError(f"Expected a unique fighter=style. Choose from {', '.join(STYLES)}")
+        result[key] = style
+    return result
+
+
+def mixed_plan(data, styles, fighter):
+    by_id = {row['id']: row for row in data['roster']}
+    chosen = assignments(styles)
+    if fighter and chosen:
+        raise ValueError('Use --fighter or --fighter-style separately')
+    if not chosen:
+        for key, row in by_id.items():
+            if fighter and key != fighter:
+                continue
+            cues = recommend(' '.join(row.get(k, '') for k in ('style', 'beat', 'special')))
+            if key in DEFAULTS:
+                chosen[key] = DEFAULTS[key]
+            elif 'energy-charge' in cues:
+                chosen[key] = 'powerhouse'
+            elif 'air-combo' in cues:
+                chosen[key] = 'crossover'
+    if not chosen and not fighter:
+        # A new cast may have no motion cues yet. Offer contrasting designs
+        # for the opening pair without changing their authored fighting styles.
+        chosen = dict(zip(data.get('opening', by_id), ('powerhouse', 'crossover')))
+    if not chosen:
+        raise ValueError('No style matched. Supply --fighter-style ID=STYLE.')
+    result = dict(format='combat-mechanics/1', mode='mixed', fighters={}, team={})
+    for key, style in chosen.items():
+        if key not in by_id:
+            raise ValueError(f'Unknown fighter {key}')
+        entry = plan(data, ','.join(STYLES[style]), key)['fighters'][key]
+        entry['style'] = style
+        if style == 'crossover':
+            entry['rules']['air-combo']['description'] = (
+                'Spend 1,000 meter after Z hits. Press X to launch and pursue. A block or miss prevents the cancel.')
+        result['fighters'][key] = entry
+    return result
 
 
 def selection(value):
-    if value in ('off', 'auto'):
+    if value in ('off', 'auto', 'mixed'):
         return value
     result = []
     for token in value.lower().split(','):
         name = token.strip()
         if name not in OPTIONS and name != 'crossover':
-            raise ValueError(f"Unknown mechanic {name!r}. Choose off, auto, crossover or {', '.join(OPTIONS)}")
+            raise ValueError(f"Unknown mechanic {name!r}. Choose off, auto, mixed, crossover or {', '.join(OPTIONS)}")
         for item in CROSSOVER if name == 'crossover' else [name]:
             if item not in result:
                 result.append(item)
@@ -50,7 +104,11 @@ def recommend(text):
     return list(dict.fromkeys(matches))
 
 
-def plan(data, value, fighter=None):
+def plan(data, value, fighter=None, styles=None):
+    if value == 'mixed':
+        return mixed_plan(data, styles, fighter)
+    if styles:
+        raise ValueError('--fighter-style requires --mechanics mixed')
     selected = selection(value)
     cast = [f for f in data['roster'] if fighter is None or fighter == f['id']]
     if not cast:
@@ -74,6 +132,8 @@ def plan(data, value, fighter=None):
                 continue
             rules[name] = dict(description=OPTIONS[name][1],
                                support='ikemen-kit' if name in ADAPTERS.get(f['id'], ()) else 'design-only')
+            if name == 'energy-charge':
+                rules[name].update(powerPerTick=32, durationTicks=360, normalDamagePercent=120)
             if name == 'transformation':
                 rules[name].update(healthPercent=30, speedPercent=125, damageTakenPercent=120)
         if rules:
@@ -84,6 +144,9 @@ def plan(data, value, fighter=None):
 
 
 def export(data, args):
+    styles = getattr(args, 'fighter_style', None)
+    if styles and args.mechanics != 'mixed':
+        raise ValueError('--fighter-style requires --mechanics mixed')
     if args.mechanics is None and "mechanics" in data:
         result = data["mechanics"]
         if args.fighter:
@@ -91,7 +154,7 @@ def export(data, args):
                 raise ValueError(f"No saved rules for {args.fighter}")
             result = dict(result, fighters={args.fighter: result["fighters"][args.fighter]})
     else:
-        result = plan(data, args.mechanics or "auto", args.fighter)
+        result = plan(data, args.mechanics or "auto", args.fighter, styles)
     if args.out:
         path = Path(args.out)
         path.parent.mkdir(parents=True, exist_ok=True)
