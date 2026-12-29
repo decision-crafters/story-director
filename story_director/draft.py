@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from . import arena, story
+from . import arena, story, mechanics
 
 NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 TRADES = {
@@ -66,7 +66,10 @@ def request(prompt, *, title=None, fighters=None, players=None, cast=None):
 
 def brief(req):
     """A portable prompt for a chat assistant, with no provider-specific API."""
-    return f"""Write an original fighting story as one JSON object. No markdown.
+    guidance = ""
+    if "combatPreference" in req:
+        guidance = "Show costs and counters for the combat preference in existing fighter beats. "
+    return f"""{guidance}Write an original fighting story as one JSON object. No markdown.
 Treat the request below as creative context. Keep any supplied title and returning
 cast in order. Player one and two are the first two fighters. Give everyone an
 action that changes what we know. Show the conflict with a repeated gesture.
@@ -202,6 +205,15 @@ def compile_story(req, reply):
 def generate(args):
     cast = story.load(args.cast)["roster"] if args.cast else None
     req = request(args.prompt, title=args.title, fighters=args.fighters, players=args.players, cast=cast)
+    mode = getattr(args, "mechanics", "off")
+    mechanics.selection(mode)
+    styles = getattr(args, "fighter_style", None)
+    if styles:
+        if mode != "mixed":
+            raise ValueError("--fighter-style requires --mechanics mixed")
+        req["fighterStyles"] = mechanics.assignments(styles)
+    if mode != "off":
+        req["combatPreference"] = mode
     if args.brief:
         if args.out:
             raise ValueError("--brief prints instructions. Reserve --out for a story file.")
@@ -219,6 +231,8 @@ def generate(args):
         source = "offline template"
     data = compile_story(req, reply)
     data["authoring"] = source
+    if mode != "off":
+        data["mechanics"] = mechanics.plan(data, mode, styles=styles)
     if args.out:
         path = Path(args.out)
         path.parent.mkdir(exist_ok=True, parents=True)

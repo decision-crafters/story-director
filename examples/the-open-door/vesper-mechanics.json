@@ -1,0 +1,41 @@
+{
+  "format": "combat-mechanics/1",
+  "mode": "custom",
+  "fighters": {
+    "vesper": {
+      "name": "Vesper",
+      "evidence": "Cracked bronze, a wreath fused to one shoulder, Arin’s stance in reverse. The statue steps off its plinth. A blow splits its bronze shoulder. Beneath the gold, the sculptor carved Tavi’s harness.",
+      "rules": {
+        "transformation": {
+          "description": "At low health, trade defense for faster movement for the rest of the round.",
+          "support": "ikemen-kit",
+          "healthPercent": 30,
+          "speedPercent": 125,
+          "damageTakenPercent": 120
+        },
+        "air-combo": {
+          "description": "Confirm a heavy hit and press light to launch and pursue. A block stops the chain.",
+          "support": "ikemen-kit"
+        }
+      }
+    }
+  },
+  "team": {
+    "team-assist": {
+      "description": "A reserve fighter attacks briefly, then enters cooldown.",
+      "support": "design-only"
+    },
+    "active-switch": {
+      "description": "Switch partners mid-attack. Lock switching during overlap.",
+      "support": "design-only"
+    },
+    "counter-switch": {
+      "description": "Spend team meter to escape pressure. Exclude supers.",
+      "support": "design-only"
+    },
+    "team-finisher": {
+      "description": "Spend shared meter for a coordinated finisher.",
+      "support": "design-only"
+    }
+  }
+}

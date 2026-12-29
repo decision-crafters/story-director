@@ -18,6 +18,8 @@ Once we have a direction, give me a short, copyable game brief in plain text. In
 - Cast size, roles, visual style and how a player’s actions affect the story
 - The smallest playable test, what would make it fun, and how we’ll tell if it worked
 
+For a fighting game with special mechanics, show one story beat as a playable choice. Explain what activates it, what the opponent sees, its cost, how to counter it and when it ends. Separate individual moves from team assists and switches. Keep the default game simple. Story Director can propose options with `--mechanics auto` or a specific list. If I want different styles in the same game, use `--mechanics mixed`. Show how two fighters make different decisions with the same controls. Mark each proposal as playable or design only for my target engine.
+
 Label assumptions and open questions. End with a next step I can give another person or assistant. Let me review the brief before starting production.
 
 ## When we’re ready to build

@@ -4,13 +4,15 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
-from . import arena, benchmark, browser, controllers, draft, episode, ikemen, review, story
+from . import mechanics, arena, benchmark, browser, controllers, draft, episode, ikemen, review, story
 
 
 def run(args):
     if args.command == "draft":
         return draft.generate(args)
     data = story.load(args.file)
+    if args.command == "mechanics":
+        return mechanics.export(data, args)
     if args.command == "benchmark":
         return benchmark.review(data, args.reports, args.save_cast)
     if args.command == "game":
@@ -73,6 +75,14 @@ def main():
     p.add_argument("--file", default="examples/six.json")
     sub = p.add_subparsers(dest="command", required=True)
     write = sub.add_parser("draft", help="Write a new rehearsal or prepare a model brief")
+    build = sub.add_parser("mechanics", help="Export a combat-mechanics/1 plan from a story")
+    build.add_argument("--out", help="New mechanics.json")
+    build.add_argument("--mechanics", help="off, auto, mixed, crossover or comma-separated rules. Defaults to saved plan or auto.")
+    build.add_argument("--fighter", help="Restrict the proposal to one roster ID")
+    write.add_argument("--mechanics", default="off", help="off, auto, mixed, crossover or comma-separated rules")
+    for command in (write, build):
+        command.add_argument("--fighter-style", action="append", metavar="ID=STYLE",
+                             help="With mixed, select fighters and styles. Repeat for each fighter: powerhouse, crossover, patina.")
     write.add_argument("prompt")
     write.add_argument("--title")
     write.add_argument("--fighters", type=int)

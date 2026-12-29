@@ -1,0 +1,32 @@
+{
+  "format": "combat-mechanics/1",
+  "mode": "mixed",
+  "fighters": {
+    "arin": {
+      "name": "Arin Vale",
+      "evidence": "Cobalt half-coat, white wraps, a medal held tight against the sternum. Arin punches straight through a swinging door, then ducks beneath a beam that fell in a different world.",
+      "rules": {
+        "energy-charge": {
+          "description": "Hold C to charge in place. Release to stop. At full meter enter a temporary powered form. A hit interrupts charging.",
+          "support": "ikemen-kit",
+          "powerPerTick": 32,
+          "durationTicks": 360,
+          "normalDamagePercent": 120
+        }
+      },
+      "style": "powerhouse"
+    },
+    "vesper": {
+      "name": "Vesper",
+      "evidence": "Cracked bronze, a wreath fused to one shoulder, Arin’s stance in reverse. The statue steps off its plinth. A blow splits its bronze shoulder. Beneath the gold, the sculptor carved Tavi’s harness.",
+      "rules": {
+        "air-combo": {
+          "description": "Spend 1,000 meter after Z hits. Press X to launch and pursue. A block or miss prevents the cancel.",
+          "support": "ikemen-kit"
+        }
+      },
+      "style": "crossover"
+    }
+  },
+  "team": {}
+}
