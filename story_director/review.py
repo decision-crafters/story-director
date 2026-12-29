@@ -18,6 +18,15 @@ def sheet(data):
         if profile:
             settings = (f'<p>Combo · {escape(profile["combo"])} ({int(profile["comboTarget"])} hits)'
                         f' · Power-up · {escape(profile["powerUp"])}</p>')
+        plan = data.get("mechanics", {})
+        proposals = plan.get("fighters", {}).get(row["id"], {}).get("rules", {})
+        for key, item in proposals.items():
+            status = "IKEMEN kit" if item["support"] == "ikemen-kit" else "Design only"
+            settings += f'<p><b>{escape(key)}</b> · {status}<br>{escape(item["description"])}</p>'
+            if key == "transformation":
+                settings += (f'<p>At {int(item["healthPercent"])}% life or below · '
+                             f'{int(item["speedPercent"])}% walk speed · '
+                             f'{int(item["damageTakenPercent"])}% damage taken</p>')
         cards.append(f"""<article>
           <small>{i:02} &nbsp; / &nbsp; {role}</small><h3>{name}</h3>
           <p class="beat">{beat}</p><p>{look}</p>
@@ -25,6 +34,8 @@ def sheet(data):
           <label>Cast decision for {name}
           <select><option>Pending</option><option>Keep</option><option>Revise</option>
           <option>Replace</option></select></label></article>""")
+    for key, item in data.get("mechanics", {}).get("team", {}).items():
+        cards.append(f'<article><small>Team proposal · design only</small><h3>{escape(key)}</h3><p>{escape(item["description"])}</p></article>')
     for i, fighter in enumerate(data["opening"], 1):
         name = escape(next(f["name"] for f in data["roster"] if f["id"] == fighter))
         options = "".join(f'<details><summary>{escape(choice.capitalize())}</summary>'

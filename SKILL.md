@@ -9,6 +9,10 @@ For a new game idea, start with [New Game](prompts/new-game.md). The conversatio
 
 Work from the repository root. Use Python 3.10+ for the director, Node 24 for combat tests and a trusted Character Engine checkout for sprite conversion. Read the [reference build](examples/the-open-door/README.md) before packaging.
 
+## Optional fighter mechanics
+
+Leave mechanics off unless requested. Follow [the mechanics guide](docs/mechanics.md) for `--mechanics auto`, explicit rules or a single-fighter export. Show the story cue, input, cost, visible change, counterplay and reset in the roster review. Confirm the target adapter before promising gameplay. Only Vesper currently supports transformation and air-combo in IKEMEN GO. Treat team play as design work. Keep roster size, team size and controller count separate.
+
 ## Keep fighter benchmarks separate from story outcomes
 
 Before releasing a playable fighter, use Character Engine’s level-8 Kung Fu Man benchmark and separate controlled throw test. Review ten rounds, five from each side. Run the [benchmark intake](README.md#review-a-fighter-benchmark) with the evidence directory intact. Keep the fighter's combo target, power-up level and move IDs with their own cast entry. Use --save-cast and reuse the saved file with draft --cast. Show untested characters explicitly. A benchmark win cannot decide a scene, grant approval or replace the browser tests. Pause at any requested roster or fighter review.

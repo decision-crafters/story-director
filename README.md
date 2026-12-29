@@ -40,6 +40,10 @@ Open the review file in a browser to read the opening, review the cast and explo
 
 The offline templates are limited to two plot structures. For original writing from a detailed premise, use [a writing assistant or a local Ollama model](docs/drafts.md). Every output starts as a draft.
 
+## Give a fighter an optional mechanic
+
+[Plan a transformation or crossover combo](docs/mechanics.md) from a backstory with `draft --mechanics auto`. Use `--mechanics transformation,crossover` for an explicit proposal. The default is off. [Vesper’s example](examples/the-open-door/vesper-mechanics.json) separates playable IKEMEN GO rules from team ideas.
+
 ## Review a fighter benchmark
 
 Run the ten-round level-8 Kung Fu Man test in Character Engine. Verify the directory there first. Copy the complete evidence folder locally, including all ten result and state logs. Use one or more reports for the selected roster.
