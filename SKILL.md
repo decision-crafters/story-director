@@ -9,6 +9,17 @@ For a new game idea, start with [New Game](prompts/new-game.md). The conversatio
 
 Work from the repository root. Use Python 3.10+ for the director, Node 24 for combat tests and a trusted Character Engine checkout for sprite conversion. Read the [reference build](examples/the-open-door/README.md) before packaging.
 
+## First opponent for every new fighter
+
+Default to **stock Kung Fu Man (`kfm`) first** for IKEMEN GO gameplay, including new bosses, variants and roster members. Test one fighter at a time. Solo artwork and motion review can come first.
+
+1. Run a static [FightCheck scan](https://github.com/open-fighter-labs/fightcheck) and inspect the 63 required sprite IDs, including the 11 throw IDs. Resolve missing poses and check anchors.
+2. With Kung Fu Man as P1 and the challenger as P2, check guard, damage, throw action 820, landing and return to control at center and near the edge.
+3. Run one clean CPU round with the challenger as P1 against Kung Fu Man. Use level 8 on both sides, Training Room and 99 seconds. Review it separately.
+4. Run ten fresh level-8 rounds with five starts per side. Keep losses and draws. No minimum wins. Review missing observations and warnings before moving to roster matchups. Certification is optional.
+
+If the creator explicitly requests another opponent for an early visual review, label it **preview only**. Leave untested checks pending. If stock KFM or IKEMEN GO is unavailable, report the gap without substituting another fighter. Keep KFM out of exported packs and story casts. Browser matches cannot satisfy desktop checks.
+
 ## Optional fighter mechanics
 
 Leave mechanics off unless requested. Use [the mechanics guide](docs/mechanics.md) for auto suggestions, explicit rules and mixed styles. Keep each fighter’s art, narrative fighting style and combat profile intact.
@@ -17,7 +28,7 @@ For different styles in one fight, use `--mechanics mixed` and repeat `--fighter
 
 ## Keep fighter benchmarks separate from story outcomes
 
-Before releasing a playable fighter, use Character Engine’s level-8 Kung Fu Man benchmark and separate controlled throw test. Review ten rounds, five from each side. Run the [benchmark intake](README.md#review-a-fighter-benchmark) with the evidence directory intact. Keep the fighter's combo target, power-up level and move IDs with their own cast entry. Use --save-cast and reuse the saved file with draft --cast. Show untested characters explicitly. A benchmark win cannot decide a scene, grant approval or replace the browser tests. Pause at any requested roster or fighter review.
+Use `benchmark` without reports to list the roster checks. Pass Character Engine’s single-round report with `--smoke` and the ten-round report as a positional argument. A stored combat profile alone is never proof of testing. Review ten rounds, five from each side. Run the [benchmark intake](README.md#review-a-fighter-benchmark) with the evidence directory intact. Keep the fighter's combo target, power-up level and move IDs with their own cast entry. Use --save-cast and reuse the saved file with draft --cast. Show untested characters explicitly. A benchmark win cannot decide a scene, grant approval or replace the browser tests. Pause at any requested roster or fighter review.
 
 ## Decide what to produce
 

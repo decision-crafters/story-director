@@ -124,3 +124,41 @@ class BenchmarkTests(unittest.TestCase):
         self.assertIsNone(ikemen.result(log, pair, allow_draw=True)["winner"])
         with self.assertRaises(ValueError):
             ikemen.result(log, pair)
+
+    def test_first_opponent_plan_does_not_change_opening_or_promote_smoke(self):
+        plan = benchmark.review(self.cast, [])
+        self.assertEqual(len(plan["validation"]), 6)
+        for entry in plan["validation"].values():
+            self.assertEqual(entry["firstOpponent"], "Kung Fu Man")
+            self.assertEqual(entry["smoke"], "no-evidence")
+        self.assertNotIn("Kung Fu Man", self.cast["opening"])
+        self.data.update(format="kfm-smoke/1", rounds=self.data["rounds"][:1],
+                         fighterFiles={"arin.def": "a" * 64},
+                         summary=dict(wins=1, losses=0, draws=0))
+        self.data["settings"]["rounds"] = 1
+        self.path.write_text(json.dumps(self.data))
+        result = benchmark.review(self.cast, [], smoke_paths=[self.path])
+        self.assertEqual(result["validation"]["arin"]["smoke"], "review-required")
+        self.assertEqual(result["validation"]["arin"]["benchmark"], "no-evidence")
+        self.assertIn("arin", result["untested"])
+        with self.assertRaises(ValueError):
+            benchmark.review(self.cast, [self.path])
+        self.data["rounds"][0]["players"][1] = "Tavi"
+        self.path.write_text(json.dumps(self.data))
+        with self.assertRaises(ValueError):
+            benchmark.review(self.cast, [], smoke_paths=[self.path])
+
+    def test_first_round_cannot_be_reused_or_mixed_between_builds(self):
+        self.data["fighterFiles"] = {"arin.def": "a" * 64}
+        self.path.write_text(json.dumps(self.data))
+        single = self.root / "first.json"
+        self.data.update(format="kfm-smoke/1", rounds=self.data["rounds"][:1],
+                         summary=dict(wins=1, losses=0, draws=0))
+        self.data["settings"]["rounds"] = 1
+        single.write_text(json.dumps(self.data))
+        with self.assertRaisesRegex(ValueError, "reused"):
+            benchmark.review(self.cast, [self.path], smoke_paths=[single])
+        self.data["fighterFiles"]["arin.def"] = "b" * 64
+        single.write_text(json.dumps(self.data))
+        with self.assertRaisesRegex(ValueError, "different fighter builds"):
+            benchmark.review(self.cast, [self.path], smoke_paths=[single])
