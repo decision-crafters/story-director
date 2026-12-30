@@ -1,0 +1,98 @@
+{
+  "format": "combat-mechanics/1",
+  "mode": "custom",
+  "fighters": {
+    "warden": {
+      "name": "The Last Warden",
+      "style": "supernatural",
+      "evidence": "Boss. Vesper’s bronze shadow A violet shadow with a broken gold dial where its halo should be. The door slammed before he could save the last evacuee. He trapped the bell in his fist and stole three seconds from the arena clock. Borrowed Time Two fighters. A bronze shadow guards a door. The boss has supernatural gimmicks. Arin hears three knocks from the wrong side of the door.",
+      "rules": {
+        "gimmicks": {
+          "support": "ikemen-kit",
+          "description": "3 gimmicks · 72 additional frames",
+          "moves": [
+            {
+              "id": "threshold",
+              "input": "D+x",
+              "cue": "door",
+              "phases": [
+                {
+                  "phase": "anticipation",
+                  "action": "Draw a vertical seam of light",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                },
+                {
+                  "phase": "active",
+                  "action": "Fold through the doorway toward the opponent",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                },
+                {
+                  "phase": "recovery",
+                  "action": "Step out and plant both feet",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                }
+              ],
+              "counter": "Strike during the wind-up or punish the arrival."
+            },
+            {
+              "id": "toll",
+              "input": "D+y",
+              "cue": "bell",
+              "phases": [
+                {
+                  "phase": "anticipation",
+                  "action": "Raise the palm as three rings gather",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                },
+                {
+                  "phase": "active",
+                  "action": "Send a ringing shockwave along the ground",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                },
+                {
+                  "phase": "recovery",
+                  "action": "Lower the ringing hand",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                }
+              ],
+              "counter": "Jump the wave or guard low."
+            },
+            {
+              "id": "borrowed-time",
+              "input": "D+z",
+              "cue": "seconds",
+              "phases": [
+                {
+                  "phase": "anticipation",
+                  "action": "Wind a clock dial backward",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                },
+                {
+                  "phase": "active",
+                  "action": "Stop the opponent briefly and land a close palm",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                },
+                {
+                  "phase": "recovery",
+                  "action": "Break the dial and recoil",
+                  "fighterFrames": 4,
+                  "effectFrames": 4
+                }
+              ],
+              "counter": "Block before the flash or stay out of reach."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "team": {}
+}

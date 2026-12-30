@@ -15,6 +15,12 @@ Leave mechanics off unless requested. Use [the mechanics guide](docs/mechanics.m
 
 For different styles in one fight, use `--mechanics mixed` and repeat `--fighter-style ID=STYLE` to select just the requested fighters. Review each fighter’s input, cost, visible change, counterplay and reset. Export the approved plan with its stable IDs. Check the target adapter before promising gameplay. Arin supports powerhouse and Vesper supports crossover or patina. Other pairings can be proposed for review. Hand the plan to Character Engine with `--roster`. Keep team mechanics, team size and controller count separate. Pause at the requested matchup before extending the cast.
 
+## When a creator asks for gimmicks
+
+Default to at least three distinct, playable ideas for the requested fighter. Use more if the backstory supports them and honor an explicit count. Connect every move to a story cue, input, cost or cooldown, visible tell, counter and recovery. Explain any extrapolation. Keep abilities on the intended fighter.
+
+Use [the Last Warden workflow](docs/mechanics.md#gimmicks-and-additional-animation-frames). Export the plan and `--frame-brief` together. Include the extra artwork automatically in the handoff. Each move adds four distinct fighter poses and four separate effect PNGs for each of anticipation, active motion and recovery. With three moves that is 72 additional images. Keep ordinary movement and reaction frames. Ask the rendering agent to create and verify the sequences before claiming a playable kit. Use a controlled match to show each move and pause for review.
+
 ## Keep fighter benchmarks separate from story outcomes
 
 Before releasing a playable fighter, use Character Engine’s level-8 Kung Fu Man benchmark and separate controlled throw test. Review ten rounds, five from each side. Run the [benchmark intake](README.md#review-a-fighter-benchmark) with the evidence directory intact. Keep the fighter's combo target, power-up level and move IDs with their own cast entry. Use --save-cast and reuse the saved file with draft --cast. Show untested characters explicitly. A benchmark win cannot decide a scene, grant approval or replace the browser tests. Pause at any requested roster or fighter review.

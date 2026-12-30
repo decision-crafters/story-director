@@ -40,6 +40,10 @@ Open the review file in a browser to read the opening, review the cast and explo
 
 The offline templates are limited to two plot structures. For original writing from a detailed premise, use [a writing assistant or a local Ollama model](docs/drafts.md). Every output starts as a draft.
 
+## Give a boss supernatural gimmicks
+
+[The Last Warden](docs/mechanics.md#gimmicks-and-additional-animation-frames) turns three story cues into playable moves. Ask for gimmicks and Story Director plans at least three by default. Export `--frame-brief` for the additional poses and effects.
+
 ## Mix fighting styles in one game
 
 [Compare Arin’s powerhouse style and Vesper’s crossover style](docs/mechanics.md#mix-styles-in-one-game). Use `--mechanics mixed` on a draft or an existing story. [The two-fighter plan](examples/the-open-door/mixed.json) can build both IKEMEN GO kits together in Character Engine.

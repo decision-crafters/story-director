@@ -26,6 +26,10 @@ def sheet(data):
         for key, item in proposals.items():
             status = "IKEMEN kit" if item["support"] == "ikemen-kit" else "Design only"
             settings += f'<p><b>{escape(key)}</b> · {status}<br>{escape(item["description"])}</p>'
+            if key == "gimmicks":
+                for move in item["moves"]:
+                    settings += (f'<p><b>{escape(move["id"])} · {escape(move["input"])}</b><br>'
+                                 f'{escape(move["phases"][1]["action"])}. {escape(move["counter"])}</p>')
             if key == "energy-charge":
                 settings += (f'<p>+{int(item["powerPerTick"])} meter per tick · '
                              f'{int(item["durationTicks"])} ticks · '
