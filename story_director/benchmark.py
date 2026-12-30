@@ -8,14 +8,18 @@ import re
 
 from . import ikemen
 
+KFM = "Kung Fu Man"
 
-def read_report(path, roster):
+
+def read_report(path, roster, *, smoke=False):
     path = Path(path)
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data["format"] != "kfm-benchmark/1" or data["settings"] != dict(
-        opponent="Kung Fu Man", aiLevel=8, rounds=10, seconds=99, stage="stages/stage0.def"
+    count = 1 if smoke else 10
+    expected = "kfm-smoke/1" if smoke else "kfm-benchmark/1"
+    if data["format"] != expected or data["settings"] != dict(
+        opponent=KFM, aiLevel=8, rounds=count, seconds=99, stage="stages/stage0.def"
     ):
-        raise ValueError("Expected the ten-round level 8 Kung Fu Man benchmark")
+        raise ValueError(f"Expected {expected} against level 8 Kung Fu Man")
     p = data["profile"]
     fighter = roster.get(p["id"])
     if (
@@ -31,13 +35,13 @@ def read_report(path, roster):
     if "combatProfile" in fighter and fighter["combatProfile"] != p:
         raise ValueError("Stored combat profile differs from the tested profile")
     rows = data["rounds"]
-    if len(rows) != 10:
-        raise ValueError("Expected ten rounds")
+    if len(rows) != count:
+        raise ValueError(f"Expected {count} round(s)")
     hashes = set()
     outcomes = []
     for i, row in enumerate(rows):
         side = i % 2
-        names = ["Kung Fu Man", "Kung Fu Man"]
+        names = [KFM, KFM]
         names[side] = p["engineName"]
         digest = row["traceSha256"]
         if (
@@ -78,6 +82,8 @@ def read_report(path, roster):
         raise ValueError("Contradictory benchmark totals")
     return dict(
         profile=p,
+        fighterFiles=data.get("fighterFiles"),
+        traces=sorted(hashes),
         summary=summary,
         sprites=data["sprites"],
         observed=data["observed"],
@@ -85,7 +91,7 @@ def read_report(path, roster):
     )
 
 
-def review(story, paths, save_cast=None):
+def review(story, paths, save_cast=None, *, smoke_paths=()):
     copy = deepcopy(story)
     roster = {f["id"]: f for f in copy["roster"]}
     tested = {}
@@ -96,9 +102,36 @@ def review(story, paths, save_cast=None):
             raise ValueError("Duplicate report for fighter")
         tested[p["id"]] = report
         roster[p["id"]]["combatProfile"] = p
+    smoke = {}
+    for path in smoke_paths:
+        report = read_report(path, roster, smoke=True)
+        key = report["profile"]["id"]
+        if key in smoke:
+            raise ValueError("Duplicate first round for fighter")
+        if not report["fighterFiles"]:
+            raise ValueError("First round is missing the fighter file inventory")
+        if key in tested:
+            if tested[key]["fighterFiles"] != report["fighterFiles"]:
+                raise ValueError("First round and benchmark use different fighter builds")
+            if set(report["traces"]) & set(tested[key]["traces"]):
+                raise ValueError("First round reused in benchmark")
+        smoke[key] = report
+    # Keep the CLI output compact and retain the original ten-round result shape.
+    for entry in [*smoke.values(), *tested.values()]:
+        del entry["traces"], entry["fighterFiles"]
     if save_cast:
         dest = Path(save_cast)
         dest.parent.mkdir(parents=True, exist_ok=True)
         with dest.open("x", encoding="utf-8") as file:
             json.dump(copy, file, ensure_ascii=False, indent=2)
-    return dict(tested=tested, untested=[key for key in roster if key not in tested])
+    # Status describes supplied evidence only. A remembered profile proves no tests.
+    validation = {}
+    for key in roster:
+        validation[key] = dict(
+            firstOpponent=KFM,
+            controlledThrow="manual-review-required",
+            smoke="review-required" if key in smoke else "no-evidence",
+            benchmark="review-required" if key in tested else "no-evidence",
+        )
+    return dict(validation=validation, tested=tested, smoke=smoke,
+                untested=[key for key in roster if key not in tested])

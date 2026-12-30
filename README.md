@@ -54,10 +54,17 @@ The offline templates are limited to two plot structures. For original writing f
 
 ## Review a fighter benchmark
 
+Start each new playable fighter against stock Kung Fu Man in IKEMEN GO. Review the [sequence](SKILL.md#first-opponent-for-every-new-fighter) before roster fights. The `benchmark` command never changes your story opener. Without reports it lists the plan. Supply a separate Character Engine `smoke` report per fighter with `--smoke`. Only ten-round evidence counts toward `tested`. The `validation` entries reflect evidence supplied on this invocation. Check throws manually. Saving the cast preserves combat profiles, never a permanent approval.
+
+```sh
+python3 -m story_director --file examples/the-open-door/story.json benchmark
+python3 -m story_director --file examples/the-open-door/story.json benchmark --smoke private/arin-first/report.json
+```
+
 Run the ten-round level-8 Kung Fu Man test in Character Engine. Verify the directory there first. Copy the complete evidence folder locally, including all ten result and state logs. Use one or more reports for the selected roster.
 
 ```sh
-python3 -m story_director --file examples/the-open-door/story.json benchmark private/arin-kfm/report.json --save-cast private/reviewed-cast.json
+python3 -m story_director --file examples/the-open-door/story.json benchmark private/arin-kfm/report.json --smoke private/arin-first/report.json --save-cast private/reviewed-cast.json
 python3 -m story_director --file private/reviewed-cast.json review --html private/reviewed-cast.html
 python3 -m story_director draft "Six fighters return to a different city" --cast private/reviewed-cast.json --out private/next-story.json
 ```

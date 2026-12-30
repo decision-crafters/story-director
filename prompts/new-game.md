@@ -34,4 +34,6 @@ Use only the tools that fit the game. If you can read repositories, check the re
 - [FightCheck](https://github.com/open-fighter-labs/fightcheck) checks fighter files. Confirm gameplay separately in the target engine.
 - [IKEMEN GO](https://github.com/open-fighter-labs/Ikemen-GO) runs desktop fights. Story Director’s browser game uses a separate runtime.
 
+When building a new playable fighter, use stock Kung Fu Man as the first IKEMEN GO test opponent. Follow the [fighter checks](../SKILL.md#first-opponent-for-every-new-fighter) before roster matches. Keep the story’s actual opening pair. An early matchup I explicitly request is a visual preview. Show missing tests and never use the benchmark to select a story winner.
+
 For other genres, suggest a suitable prototype path. Flag features that require new development. If you can’t open links, run tools or edit files, continue in chat and give me steps I can follow. Report what you actually tested and what remains unverified. Ask before publishing or sharing anything.

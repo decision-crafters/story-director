@@ -14,7 +14,7 @@ def run(args):
     if args.command == "mechanics":
         return mechanics.export(data, args)
     if args.command == "benchmark":
-        return benchmark.review(data, args.reports, args.save_cast)
+        return benchmark.review(data, args.reports, args.save_cast, smoke_paths=args.smoke)
     if args.command == "game":
         return browser.build(data, args.manifest, args.pack, args.out, args.media, args.fonts)
     if args.command == "episode":
@@ -98,7 +98,9 @@ def main():
     sub.add_parser("review").add_argument("--html", help="Write a standalone draft review")
     sub.add_parser("check")
     bench = sub.add_parser("benchmark", help="Review local Character Engine evidence separately from story duels")
-    bench.add_argument("reports", nargs="+", help="report.json with adjacent round directories")
+    bench.add_argument("reports", nargs="*", help="Ten-round reports, omit to plan the roster checks")
+    bench.add_argument("--smoke", action="append", default=[], metavar="REPORT",
+                       help="Separate single-round Kung Fu Man report (repeat per fighter)")
     bench.add_argument("--save-cast", help="New story copy with per-fighter combat profiles")
     tour = sub.add_parser("league")
     tour.add_argument("--save")
